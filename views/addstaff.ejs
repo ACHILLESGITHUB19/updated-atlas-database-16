@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/register.css">
+<title>Admin Dashboard</title>
+</head>
+<body>
+  <div class="dashboard-container">
+    
+    <!-- Left Column: Dashboard Sidebar -->
+    <div class="sidebar">
+      <div class="search-section">
+        <input type="text" class="search" id="menuSearch" placeholder="Search menu items..." onkeyup="debounceSearch(this.value)">
+      </div>
+      
+      <h2>Dashboard</h2>
+      <ul class="dashboard-menu">
+        <li><a href="/admindashboard/dashboard" onclick="showSection('dashboard')" class="active"></i> Dashboard</a></li>
+        <li><a href="/admindashboard/Inventory">Inventory</a></li>
+        <li><a href="/admindashboard/salesandreports">Sales Reports</a></li>
+        <li><a href="/admindashboard/orderhistory">Order History</a></li>
+        <li><a href="/admindashboard/addstaff">Add Staff</a></li>
+        <li><a href="/admindashboard/menumanagement">Menu Management</a></li>
+        <li><a href="/admindashboard/settings">Settings</a></li>
+        <li><a href="" onclick="handleLogout()">Logout</a></li>
+      </ul>
+      <footer class="sidebar-footer">
+        &copy; 2026 For School Purposes Only. All rights reserved.
+      </footer>
+    </div>
+
+    <!-- Main Content Area - Simple Form -->
+    <div class="main-content">
+      <div class="simple-form-container">
+        <div class="form-header">
+          <h2>Register</h2>
+          <p>Create a new staff account</p>
+        </div>
+        
+        <form action="/register" method="post">
+          <div class="input-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="user" required>
+          </div>
+          
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="pass" required>
+          </div>
+          
+          <div class="input-group">
+            <label for="role">Role</label>
+            <select name="role" id="role" required>
+              <option value="staff">Staff</option>
+            </select>
+          </div>
+          
+          <button type="submit" class="submit-btn">Register</button>
+        </form>
+        
+    
+      </div>
+    </div>
+  </div>
+
+<script>
+// Simple form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  
+  if (!username || !password) {
+    e.preventDefault();
+    alert('Please fill in all required fields');
+    return;
+  }
+  
+  if (password.length < 6) {
+    e.preventDefault();
+    alert('Password must be at least 6 characters long');
+    return;
+  }
+});
+
+function showSection(sectionId) {  
+    document.querySelectorAll('.section-content').forEach(section => {
+    section.classList.remove('active-section');
+  });
+  
+  document.getElementById(sectionId + 'Section').classList.add('active-section');
+  
+  document.querySelectorAll('.dashboard-menu a').forEach(item => {
+    item.classList.remove('active');
+  });
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/sales.css">
+<title>Admin Dashboard</title>
+</head>
+<body>
+  <div class="dashboard-container">
+    
+    <!-- Left Column: Dashboard Sidebar -->
+    <div class="sidebar">
+      <div class="search-section">
+        <input type="text" class="search" id="menuSearch" placeholder="Search menu items..." onkeyup="debounceSearch(this.value)">
+      </div>
+      
+      <h2>Dashboard</h2>
+      <ul class="dashboard-menu">
+        <li><a href="/admindashboard/dashboard" onclick="showSection('dashboard')" class="active"></i> Dashboard</a></li>
+        <li><a href="/admindashboard/Inventory">Inventory</a></li>
+        <li><a href="/admindashboard/salesandreports">Sales Reports</a></li>
+        <li><a href="/admindashboard/orderhistory">Order History</a></li>
+        <li><a href="/admindashboard/addstaff">Add Staff</a></li>
+        <li><a href="/admindashboard/menumanagement">Menu Management</a></li>
+        <li><a href="/admindashboard/settings">Settings</a></li>
+        <li><a href="" onclick="handleLogout()">Logout</a></li>
+      </ul>
+      <footer class="sidebar-footer">
+        &copy; 2026 For School Purposes Only. All rights reserved.
+      </footer>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- SALES OVERVIEW -->
+      <div class="charts-container">
+        <div class="chart-card" id="salesChart">
+          <div class="chart-header">
+            <h2>SALES OVERVIEW</h2>
+            <div class="chart-info-right">
+              <p class="total-revenue"><strong>Total Revenue:</strong> ₱0.00</p>
+              <p class="revenue-change-small"></p>
+            </div>
+          </div>
+          
+          <div class="chart-placeholder">
+            <div class="mock-chart">
+              <div class="chart-bars">
+                <!-- Chart bars will be populated dynamically -->
+              </div>
+              <div class="chart-labels">
+                <span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="chart-footer">
+            <p><strong>Total Sales This Week:</strong> ₱0.00</p>
+            <p class="updated-time"></p>
+          </div>
+        </div>
+        
+       
+    
+    <!-- Day Sales Modal -->
+    <div class="day-sales-modal" id="daySalesModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalDayTitle"></h3>
+          <button class="close-modal" onclick="closeModal()">×</button>
+        </div>
+        <div class="sales-details" id="salesDetails">
+          <!-- Sales details will be populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// Debounced search function
+let searchTimeout;
+function debounceSearch(query) {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    const menuItems = document.querySelectorAll('.dashboard-menu a');
+    menuItems.forEach(item => {
+      const text = item.textContent.toLowerCase();
+      if(query.trim() !== '' && text.includes(query.toLowerCase())) {
+        item.style.backgroundColor = '#34495e';
+        item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        item.style.backgroundColor = '';
+      }
+    });
+  }, 300);
+}
+
+// Show day sales modal (data to be populated dynamically)
+function showDaySales(day, salesData = []) {
+  const modal = document.getElementById('daySalesModal');
+  const title = document.getElementById('modalDayTitle');
+  const details = document.getElementById('salesDetails');
+  
+  title.textContent = `${day} Sales Details`;
+  
+  let total = 0;
+  let html = '';
+  
+  salesData.forEach(sale => {
+    const amountNum = parseFloat(sale.amount.replace('₱', '').replace(',', '')) || 0;
+    total += amountNum;
+    
+    html += `
+      <div class="sales-item">
+        <span>${sale.item}</span>
+        <span>${sale.quantity} × ₱${(amountNum / sale.quantity || 0).toFixed(2)}</span>
+        <span>${sale.amount}</span>
+      </div>
+    `;
+  });
+  
+  html += `
+    <div class="sales-total">
+      <div style="display: flex; justify-content: space-between;">
+        <span>Total Sales:</span>
+        <span>₱${total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span>
+      </div>
+    </div>
+  `;
+  
+  details.innerHTML = html;
+  modal.style.display = 'flex';
+}
+
+// Close modal
+function closeModal() {
+  document.getElementById('daySalesModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const modal = document.getElementById('daySalesModal');
+  if (event.target === modal) closeModal();
+}
+
+// Logout handler
+function handleLogout() {
+  if (confirm('Are you sure you want to logout?')) {
+    window.location.href = '/logout';
+  }
+}
+
+// Menu section click (for demo navigation)
+function showSection(sectionId) {
+  document.querySelectorAll('.dashboard-menu a').forEach(item => item.classList.remove('active'));
+  event.target.classList.add('active');
+  console.log('Switching to section:', sectionId);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const menuItems = document.querySelectorAll('.dashboard-menu a');
+  menuItems.forEach(item => {
+    const href = item.getAttribute('href');
+    if(href === '' || href.startsWith('javascript:')) {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = item.textContent.trim().toLowerCase();
+        showSection(section);
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>
